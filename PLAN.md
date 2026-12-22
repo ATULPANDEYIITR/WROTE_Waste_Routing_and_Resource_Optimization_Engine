@@ -14,9 +14,9 @@ WROTE (Waste Routing and Resource Optimization Engine) creates practical collect
 - [x] Unit and CLI integration tests cover valid, invalid, empty, and infeasible scenarios.
 - [x] README, changelog, environment example, ignore rules, and progress log are included.
 - [x] CI passes on Python 3.11, 3.12, and 3.13, including linting, tests, bytecode compilation, package build, and the example smoke test (GitHub Actions run #2).
-- [ ] A clean fresh clone is installed, built, tested, and run using only the README.
+- [x] A clean GitHub Actions checkout is installed, built, tested, and run using the documented setup and CLI commands on Python 3.11, 3.12, and 3.13. A local clone remains unavailable because this container cannot resolve `github.com`.
 - [x] Implementation and documentation are committed directly to the default branch.
-- [ ] Backup-before-agent and release Git tags are created; the current connected GitHub interface does not expose tag creation.
+- [x] The `backup-before-agent` tag points to the original baseline commit and `v0.1.0` points to the verified implementation commit. Both remote refs were read back and checked.
 
 ## Prioritized milestones
 

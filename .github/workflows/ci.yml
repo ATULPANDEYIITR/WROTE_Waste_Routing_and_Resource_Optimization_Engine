@@ -46,7 +46,7 @@ jobs:
 
   tag-initial-state:
     name: Create verified backup and release tags
-    if: "github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, 'quote tag workflow condition')"
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.sha == 'ee3434c294a73f4a7daf1eeb2380147f95002cde'"
     needs: quality
     runs-on: ubuntu-latest
     permissions:

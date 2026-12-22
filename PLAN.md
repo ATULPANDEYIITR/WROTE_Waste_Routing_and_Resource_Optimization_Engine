@@ -13,7 +13,7 @@ WROTE (Waste Routing and Resource Optimization Engine) creates practical collect
 - [x] The CLI supports standard output, compact JSON, and safe file output.
 - [x] Unit and CLI integration tests cover valid, invalid, empty, and infeasible scenarios.
 - [x] README, changelog, environment example, ignore rules, and progress log are included.
-- [x] CI workflow covers Python 3.11, 3.12, and 3.13, linting, tests, bytecode compilation, package build, and an example smoke test.
+- [x] CI passes on Python 3.11, 3.12, and 3.13, including linting, tests, bytecode compilation, package build, and the example smoke test (GitHub Actions run #2).
 - [ ] A clean fresh clone is installed, built, tested, and run using only the README.
 - [x] Implementation and documentation are committed directly to the default branch.
 - [ ] Backup-before-agent and release Git tags are created; the current connected GitHub interface does not expose tag creation.

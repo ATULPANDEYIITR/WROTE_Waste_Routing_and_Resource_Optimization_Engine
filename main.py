@@ -1,10 +1,14 @@
-"""
-WROTE_Waste_Routing_and_Resource_Optimization_Engine
-"""
+"""Compatibility launcher for running WROTE from a source checkout."""
 
-def main():
-    print("Project initialized successfully.")
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+from wrote.cli import main  # noqa: E402
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

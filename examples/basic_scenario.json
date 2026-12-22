@@ -1,0 +1,59 @@
+{
+  "name": "Central district weekly collection",
+  "depot": {
+    "latitude": 26.8467,
+    "longitude": 80.9462
+  },
+  "road_factor": 1.25,
+  "vehicles": [
+    {
+      "id": "truck-east",
+      "capacity_kg": 1000,
+      "average_speed_kmh": 24,
+      "max_route_minutes": 240
+    },
+    {
+      "id": "truck-west",
+      "capacity_kg": 1000,
+      "average_speed_kmh": 24,
+      "max_route_minutes": 240
+    }
+  ],
+  "stops": [
+    {
+      "id": "zone-01",
+      "latitude": 26.8501,
+      "longitude": 80.9520,
+      "demand_kg": 420,
+      "service_minutes": 12
+    },
+    {
+      "id": "zone-02",
+      "latitude": 26.8580,
+      "longitude": 80.9490,
+      "demand_kg": 360,
+      "service_minutes": 10
+    },
+    {
+      "id": "zone-03",
+      "latitude": 26.8390,
+      "longitude": 80.9380,
+      "demand_kg": 510,
+      "service_minutes": 15
+    },
+    {
+      "id": "zone-04",
+      "latitude": 26.8315,
+      "longitude": 80.9505,
+      "demand_kg": 280,
+      "service_minutes": 9
+    },
+    {
+      "id": "zone-05",
+      "latitude": 26.8650,
+      "longitude": 80.9600,
+      "demand_kg": 300,
+      "service_minutes": 10
+    }
+  ]
+}

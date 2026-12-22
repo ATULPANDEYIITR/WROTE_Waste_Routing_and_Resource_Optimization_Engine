@@ -43,3 +43,50 @@ jobs:
         run: |
           wrote solve examples/basic_scenario.json --output /tmp/wrote-plan.json
           python -c "import json; p=json.load(open('/tmp/wrote-plan.json', encoding='utf-8')); assert p['summary']['stops_served'] == 5"
+
+  tag-initial-state:
+    name: Create verified backup and release tags
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'ci: create initial backup and release tags'
+    needs: quality
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out complete history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create backup and release tags
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          backup_tag="backup-before-agent"
+          backup_commit="7e6595e06e9f3641a4e085d055dfa8bbd442ddc8"
+          release_tag="v0.1.0"
+
+          expected_backup="$(git rev-parse "${backup_commit}^{commit}")"
+          existing_backup="$(git ls-remote --tags origin "refs/tags/${backup_tag}" | awk 'NR == 1 {print $1}')"
+          if [[ -n "${existing_backup}" ]]; then
+            test "${existing_backup}" = "${expected_backup}" || {
+              echo "Existing backup tag points to a different commit; refusing to move it." >&2
+              exit 1
+            }
+          else
+            git tag "${backup_tag}" "${backup_commit}"
+            git push origin "refs/tags/${backup_tag}"
+          fi
+
+          expected_release="$(git rev-parse "${GITHUB_SHA}^{commit}")"
+          existing_release="$(git ls-remote --tags origin "refs/tags/${release_tag}" | awk 'NR == 1 {print $1}')"
+          if [[ -n "${existing_release}" ]]; then
+            test "${existing_release}" = "${expected_release}" || {
+              echo "Existing release tag points to a different commit; refusing to move it." >&2
+              exit 1
+            }
+          else
+            git tag "${release_tag}" "${GITHUB_SHA}"
+            git push origin "refs/tags/${release_tag}"
+          fi
+
+          echo "Verified backup and release tags are present."

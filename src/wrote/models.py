@@ -105,7 +105,9 @@ class Scenario:
                 minimum=0,
             )
             if speed == 0:
-                raise ScenarioValidationError(f"{label}.average_speed_kmh must be greater than zero.")
+                raise ScenarioValidationError(
+                    f"{label}.average_speed_kmh must be greater than zero."
+                )
             max_minutes_value = item.get("max_route_minutes")
             max_minutes = None
             if max_minutes_value is not None:
@@ -115,8 +117,17 @@ class Scenario:
                     minimum=0,
                 )
                 if max_minutes == 0:
-                    raise ScenarioValidationError(f"{label}.max_route_minutes must be greater than zero when provided.")
-            vehicles.append(Vehicle(id=vehicle_id, capacity_kg=capacity, average_speed_kmh=speed, max_route_minutes=max_minutes))
+                    raise ScenarioValidationError(
+                        f"{label}.max_route_minutes must be greater than zero when provided."
+                    )
+            vehicles.append(
+                Vehicle(
+                    id=vehicle_id,
+                    capacity_kg=capacity,
+                    average_speed_kmh=speed,
+                    max_route_minutes=max_minutes,
+                )
+            )
 
         vehicle_ids = [vehicle.id for vehicle in vehicles]
         if len(vehicle_ids) != len(set(vehicle_ids)):
@@ -133,11 +144,24 @@ class Scenario:
             if demand == 0:
                 raise ScenarioValidationError(f"{label}.demand_kg must be greater than zero.")
             service = _number(item.get("service_minutes", 0), f"{label}.service_minutes", minimum=0)
-            stops.append(CollectionStop(id=stop_id, coordinate=coordinate, demand_kg=demand, service_minutes=service))
+            stops.append(
+                CollectionStop(
+                    id=stop_id,
+                    coordinate=coordinate,
+                    demand_kg=demand,
+                    service_minutes=service,
+                )
+            )
 
         stop_ids = [stop.id for stop in stops]
         if len(stop_ids) != len(set(stop_ids)):
             raise ScenarioValidationError("collection stop IDs must be unique.")
 
         road_factor = _number(data.get("road_factor", 1.25), "road_factor", minimum=1)
-        return cls(name=name, depot=depot, vehicles=tuple(vehicles), stops=tuple(stops), road_factor=road_factor)
+        return cls(
+            name=name,
+            depot=depot,
+            vehicles=tuple(vehicles),
+            stops=tuple(stops),
+            road_factor=road_factor,
+        )

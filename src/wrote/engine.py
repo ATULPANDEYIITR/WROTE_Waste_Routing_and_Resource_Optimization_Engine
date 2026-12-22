@@ -212,7 +212,10 @@ class WasteRoutingEngine:
         if not route:
             return 0.0
         node_ids = [0, *(item + 1 for item in route), 0]
-        return sum(matrix[left][right] for left, right in zip(node_ids, node_ids[1:]))
+        return sum(
+            matrix[node_ids[index]][node_ids[index + 1]]
+            for index in range(len(node_ids) - 1)
+        )
 
     @staticmethod
     def _two_opt(route: list[int], matrix: list[list[float]]) -> list[int]:

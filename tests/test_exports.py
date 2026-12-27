@@ -67,9 +67,12 @@ class DispatchExportTests(unittest.TestCase):
             [feature["properties"]["sequence"] for feature in stops],
             [1, 2],
         )
+        stops_by_id = {stop.id: stop for stop in self.scenario.stops}
+        first_stop_id = stops[0]["properties"]["stop_id"]
+        first_stop = stops_by_id[first_stop_id]
         expected_coordinates = [
-            self.scenario.stops[0].coordinate.longitude,
-            self.scenario.stops[0].coordinate.latitude,
+            first_stop.coordinate.longitude,
+            first_stop.coordinate.latitude,
         ]
         self.assertEqual(stops[0]["geometry"]["coordinates"], expected_coordinates)
 

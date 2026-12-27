@@ -17,6 +17,7 @@ WROTE (Waste Routing and Resource Optimization Engine) creates practical collect
 - [x] A clean GitHub Actions checkout is installed, built, tested, and run using the documented setup and CLI commands on Python 3.11, 3.12, and 3.13. A local clone remains unavailable because this container cannot resolve `github.com`.
 - [x] Implementation and documentation are committed directly to the default branch.
 - [x] The `backup-before-agent` tag points to the original baseline commit and `v0.1.0` points to the verified implementation commit. Both remote refs were read back and checked.
+- [ ] Dispatch interoperability: CSV manifests, GeoJSON route/stop features, and early fleet-capacity diagnostics are merged and verified on Python 3.11, 3.12, and 3.13.
 
 ## Prioritized milestones
 
@@ -24,6 +25,7 @@ WROTE (Waste Routing and Resource Optimization Engine) creates practical collect
 2. **M2 - User interface:** JSON loading, CLI output, safe file writing, and representative example scenario.
 3. **M3 - Quality:** regression tests, input/error coverage, lint configuration, and CI workflow.
 4. **M4 - Delivery:** setup/usage/architecture/troubleshooting documentation, changelog, environment example, progress tracking, and default-branch commits.
+5. **M5 - Dispatch interoperability:** CSV manifests, GeoJSON route/stop features, and early fleet-capacity diagnostics.
 
 ## Scope and assumptions
 

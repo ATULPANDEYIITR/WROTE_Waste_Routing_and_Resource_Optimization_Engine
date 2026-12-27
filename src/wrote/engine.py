@@ -101,6 +101,25 @@ class WasteRoutingEngine:
                 total_waste_kg=0.0,
             )
 
+        maximum_capacity = max(vehicle.capacity_kg for vehicle in scenario.vehicles)
+        oversized_stops = [
+            stop for stop in scenario.stops if stop.demand_kg > maximum_capacity + _EPSILON
+        ]
+        if oversized_stops:
+            stop = oversized_stops[0]
+            raise InfeasibleScenarioError(
+                f"Stop '{stop.id}' requires {stop.demand_kg:g} kg, exceeding the largest "
+                f"vehicle capacity of {maximum_capacity:g} kg."
+            )
+
+        total_demand = sum(stop.demand_kg for stop in scenario.stops)
+        total_capacity = sum(vehicle.capacity_kg for vehicle in scenario.vehicles)
+        if total_demand > total_capacity + _EPSILON:
+            raise InfeasibleScenarioError(
+                f"Total collection demand ({total_demand:g} kg) exceeds total fleet capacity "
+                f"({total_capacity:g} kg). Add fleet capacity or reduce collection demand."
+            )
+
         coordinates = [scenario.depot, *(stop.coordinate for stop in scenario.stops)]
         matrix = self._distance_matrix(coordinates, scenario.road_factor)
         routes: list[list[int]] = [[] for _ in scenario.vehicles]

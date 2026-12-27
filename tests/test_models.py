@@ -43,6 +43,12 @@ class ScenarioValidationTests(unittest.TestCase):
         with self.assertRaises(ScenarioValidationError):
             Scenario.from_mapping(payload)
 
+    def test_numeric_conversion_overflow_is_rejected(self) -> None:
+        payload = copy.deepcopy(VALID)
+        payload["road_factor"] = 10**10000
+        with self.assertRaisesRegex(ScenarioValidationError, "finite"):
+            Scenario.from_mapping(payload)
+
     def test_boolean_is_not_accepted_as_a_number(self) -> None:
         payload = copy.deepcopy(VALID)
         payload["vehicles"][0]["capacity_kg"] = True

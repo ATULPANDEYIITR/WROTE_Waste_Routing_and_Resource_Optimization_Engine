@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import csv
 import io
 import json
 import tempfile
@@ -38,6 +39,42 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result, 0)
         payload = json.loads(output.getvalue())
         self.assertEqual(payload["summary"]["stops_served"], 1)
+
+    def test_solve_exports_csv_to_stdout(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            scenario_path = Path(directory) / "scenario.json"
+            scenario_path.write_text(json.dumps(SCENARIO), encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                result = main(["solve", str(scenario_path), "--format", "csv"])
+        rows = list(csv.DictReader(io.StringIO(output.getvalue())))
+        self.assertEqual(result, 0)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["stop_id"], "stop-1")
+
+    def test_solve_exports_geojson_to_stdout(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            scenario_path = Path(directory) / "scenario.json"
+            scenario_path.write_text(json.dumps(SCENARIO), encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                result = main(["solve", str(scenario_path), "--format", "geojson"])
+        payload = json.loads(output.getvalue())
+        self.assertEqual(result, 0)
+        self.assertEqual(payload["type"], "FeatureCollection")
+        self.assertEqual(len(payload["features"]), 2)
+
+    def test_compact_is_rejected_for_csv(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            scenario_path = Path(directory) / "scenario.json"
+            scenario_path.write_text(json.dumps(SCENARIO), encoding="utf-8")
+            errors = io.StringIO()
+            with contextlib.redirect_stderr(errors):
+                result = main(
+                    ["solve", str(scenario_path), "--format", "csv", "--compact"]
+                )
+        self.assertEqual(result, 2)
+        self.assertIn("only with JSON and GeoJSON", errors.getvalue())
 
     def test_solve_writes_output_file(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

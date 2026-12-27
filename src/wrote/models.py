@@ -31,7 +31,10 @@ def _identifier(value: Any, label: str) -> str:
 def _number(value: Any, label: str, *, minimum: float | None = None) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ScenarioValidationError(f"{label} must be a number.")
-    number = float(value)
+    try:
+        number = float(value)
+    except (OverflowError, ValueError):
+        raise ScenarioValidationError(f"{label} must be finite.") from None
     if not isfinite(number):
         raise ScenarioValidationError(f"{label} must be finite.")
     if minimum is not None and number < minimum:

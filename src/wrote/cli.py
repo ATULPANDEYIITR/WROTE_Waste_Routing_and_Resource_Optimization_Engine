@@ -13,6 +13,7 @@ from pathlib import Path
 from . import __version__
 from .engine import WasteRoutingEngine
 from .errors import WroteError
+from .exports import export_csv, export_geojson
 from .io import load_scenario
 
 
@@ -30,7 +31,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--output", "-o", help="write the plan to this file instead of standard output"
     )
     solve_parser.add_argument(
-        "--compact", action="store_true", help="write compact JSON without indentation"
+        "--format",
+        dest="output_format",
+        choices=("json", "csv", "geojson"),
+        default="json",
+        help="output format: JSON plan, CSV dispatch manifest, or GIS-ready GeoJSON",
+    )
+    solve_parser.add_argument(
+        "--compact",
+        action="store_true",
+        help="write compact JSON or GeoJSON without indentation",
     )
     return parser
 
@@ -73,10 +83,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             if scenario_path.resolve() == output_path.resolve():
                 raise WroteError("output path must differ from the input scenario path.")
 
+        if args.compact and args.output_format == "csv":
+            raise WroteError("--compact is supported only with JSON and GeoJSON output.")
+
         scenario = load_scenario(scenario_path)
         plan = WasteRoutingEngine().solve(scenario)
-        indent = None if args.compact else 2
-        serialized = json.dumps(plan.to_dict(), indent=indent, sort_keys=True) + "\n"
+        if args.output_format == "csv":
+            serialized = export_csv(scenario, plan)
+        elif args.output_format == "geojson":
+            indent = None if args.compact else 2
+            serialized = export_geojson(scenario, plan, indent=indent)
+        else:
+            indent = None if args.compact else 2
+            serialized = json.dumps(plan.to_dict(), indent=indent, sort_keys=True) + "\n"
 
         if args.output:
             _atomic_write(Path(args.output), serialized)

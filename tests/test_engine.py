@@ -160,6 +160,17 @@ class RoutingTests(unittest.TestCase):
         with self.assertRaisesRegex(InfeasibleScenarioError, "oversized"):
             WasteRoutingEngine().solve(scenario)
 
+    def test_total_fleet_capacity_is_checked_before_route_construction(self) -> None:
+        scenario = make_scenario(
+            vehicles=[{"id": "truck", "capacity_kg": 10}],
+            stops=[
+                {"id": "A", "latitude": 0.01, "longitude": 0, "demand_kg": 6},
+                {"id": "B", "latitude": 0.02, "longitude": 0, "demand_kg": 6},
+            ],
+        )
+        with self.assertRaisesRegex(InfeasibleScenarioError, "total fleet capacity"):
+            WasteRoutingEngine().solve(scenario)
+
     def test_empty_stop_list_returns_empty_plan(self) -> None:
         plan = WasteRoutingEngine().solve(make_scenario(stops=[]))
         self.assertEqual(plan.routes, ())

@@ -39,10 +39,15 @@ jobs:
         run: python -m compileall -q src tests
       - name: Build distribution
         run: python -m build
-      - name: Run example scenario
+      - name: Run JSON example scenario
         run: |
           wrote solve examples/basic_scenario.json --output /tmp/wrote-plan.json
           python -c "import json; p=json.load(open('/tmp/wrote-plan.json', encoding='utf-8')); assert p['summary']['stops_served'] == 5"
+      - name: Run CSV and GeoJSON export smoke tests
+        run: |
+          wrote solve examples/basic_scenario.json --format csv --output /tmp/wrote-dispatch.csv
+          wrote solve examples/basic_scenario.json --format geojson --output /tmp/wrote-routes.geojson
+          python -c "import csv, json; assert sum(1 for _ in csv.DictReader(open('/tmp/wrote-dispatch.csv', encoding='utf-8'))) == 5; g=json.load(open('/tmp/wrote-routes.geojson', encoding='utf-8')); assert g['type'] == 'FeatureCollection'; assert sum(f['properties']['feature_type'] == 'collection_stop' for f in g['features']) == 5"
 
   tag-initial-state:
     name: Create verified backup and release tags

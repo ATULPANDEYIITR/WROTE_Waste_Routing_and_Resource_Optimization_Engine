@@ -4,7 +4,11 @@ All notable project changes are recorded here.
 
 ## [Unreleased]
 
-- No unreleased changes.
+- Add CSV dispatch manifests with ordered stop and route metrics.
+- Add GeoJSON route lines and sequenced collection-stop points for GIS tools.
+- Add early single-vehicle and total-fleet capacity feasibility checks.
+- Reject numeric values that overflow during floating-point conversion.
+- Expand automated coverage for exports, fleet totals, and numeric validation.
 
 ## [0.1.0] - 2026-12-22
 

@@ -9,6 +9,7 @@ The first release is designed as a transparent planning baseline. It does not co
 - Validates depot and collection-stop coordinates, unique identifiers, waste demand, vehicle capacity, average speed, service time, and optional route-duration limits.
 - Assigns every collection stop exactly once or returns an explicit infeasibility error.
 - Supports fleets with different vehicle capacities and average speeds.
+- Checks oversized stops and combined fleet capacity before route construction.
 - Builds routes with deterministic greedy insertion and improves each route with 2-opt.
 - Estimates travel distance using the Haversine great-circle formula multiplied by a configurable road factor.
 - Provides a CLI that writes JSON to standard output or atomically to a file.
@@ -54,10 +55,22 @@ Generate a plan from the included example:
 wrote solve examples/basic_scenario.json
 ```
 
-Write the plan to a file:
+Write the JSON plan to a file:
 
 ```bash
 wrote solve examples/basic_scenario.json --output route-plan.json
+```
+
+Export a spreadsheet-friendly stop manifest:
+
+```bash
+wrote solve examples/basic_scenario.json --format csv --output dispatch.csv
+```
+
+Export routes and collection stops for GIS software:
+
+```bash
+wrote solve examples/basic_scenario.json --format geojson --output routes.geojson
 ```
 
 The same CLI is available without installing the console script:
@@ -72,7 +85,7 @@ Or use the source-checkout launcher:
 python main.py solve examples/basic_scenario.json
 ```
 
-The command returns exit code `0` when a plan is produced and `2` for invalid input, unreadable files, or an infeasible fleet assignment. Error details are written to standard error. Use `--compact` for compact JSON output and `--version` to display the installed version.
+The command returns exit code `0` when a plan is produced and `2` for invalid input, unreadable files, or an infeasible fleet assignment. Error details are written to standard error. Use `--format json|csv|geojson` to select the output, `--compact` for compact JSON or GeoJSON, and `--version` to display the installed version.
 
 ## Scenario input
 
@@ -92,9 +105,19 @@ Each stop has a unique non-empty `id`, `latitude`, `longitude`, positive `demand
 
 See [`examples/basic_scenario.json`](examples/basic_scenario.json) for a complete scenario.
 
-## Output
+## Output formats
 
-The output contains the scenario name, algorithm and distance-model identifiers, a fleet summary, and one entry per used vehicle. Each route includes its ordered stop IDs, estimated kilometres, load, capacity utilization, driving minutes, service minutes, and total vehicle minutes.
+### JSON
+
+The default JSON output contains the scenario name, algorithm and distance-model identifiers, a fleet summary, and one entry per used vehicle. Each route includes its ordered stop IDs, estimated kilometres, load, capacity utilization, driving minutes, service minutes, and total vehicle minutes.
+
+### CSV
+
+CSV output contains one row per assigned collection stop. Each row includes route number, vehicle, stop sequence, stop coordinates, waste demand, service duration, and route-level distance, load, capacity, utilization, and time totals. A header is emitted even for an empty scenario.
+
+### GeoJSON
+
+GeoJSON output is a standard `FeatureCollection` containing a depot-to-depot `LineString` for each used vehicle and one `Point` feature for each assigned collection stop. Coordinates use GeoJSON order: longitude, then latitude. Route and stop attributes are stored in feature properties for GIS filtering and inspection.
 
 `total_vehicle_minutes` is the sum of each vehicle's driving and service time. It is fleet work time, not elapsed wall-clock time for parallel vehicles.
 
@@ -102,12 +125,14 @@ The output contains the scenario name, algorithm and distance-model identifiers,
 
 WROTE uses a deterministic constructive heuristic:
 
-1. Sort stops by descending waste demand and service time, with stop ID as a stable tie-breaker.
-2. Insert each stop at the feasible position and vehicle with the lowest additional estimated distance.
-3. Reject an insertion that exceeds vehicle capacity or its optional route-duration limit.
-4. Apply first-improvement 2-opt to reduce the distance of each completed route.
+1. Reject stops that exceed the largest single-vehicle capacity.
+2. Check whether combined fleet capacity can cover total collection demand.
+3. Sort stops by descending waste demand and service time, with stop ID as a stable tie-breaker.
+4. Insert each stop at the feasible position and vehicle with the lowest additional estimated distance.
+5. Reject an insertion that exceeds vehicle capacity or its optional route-duration limit.
+6. Apply first-improvement 2-opt to reduce the distance of each completed route.
 
-This heuristic is reproducible, but it is not an exact vehicle-routing solver and does not guarantee a globally minimum-distance solution. A greedy assignment can report infeasibility even when a different global assignment might exist; such cases should be reviewed with a stronger solver before operational use.
+The preflight checks catch oversized stops and insufficient aggregate capacity, but they do not prove that a complete assignment exists. The heuristic is reproducible, but it is not an exact vehicle-routing solver and does not guarantee a globally minimum-distance solution. A greedy assignment can still report infeasibility even when a different global assignment might exist; such cases should be reviewed with a stronger solver before operational use.
 
 Distances are Haversine great-circle distances multiplied by `road_factor`. This is a rough road-distance estimate, not a road-network route. It does not account for actual roads, one-way streets, bridges, restricted zones, terrain, live traffic, or vehicle-specific access limits. Validate routes against an authoritative road network before dispatching vehicles.
 
@@ -120,7 +145,8 @@ The application currently has no environment-based configuration. `.env.example`
 ```text
 src/wrote/
   models.py   JSON-domain validation and immutable scenario models
-  engine.py   distance matrix, feasible insertion, and 2-opt improvement
+  engine.py   distance matrix, fleet feasibility, insertion, and 2-opt improvement
+  exports.py  CSV dispatch manifest and GeoJSON GIS exports
   io.py       UTF-8 JSON scenario loading
   cli.py      command parsing, error handling, and atomic output
   errors.py   expected application exceptions
